@@ -33,6 +33,16 @@ enum MeasureKind: String, Codable, Hashable {
 /// Tipo de movimiento para la animación de la figura.
 enum MotionStyle: String, Codable, Hashable {
     case press, pull, squat, rotate, hold, cardio
+    // Máquinas de pierna, con figura dibujada a mano.
+    case legPress45, legExtension, legCurl, hackSquat
+
+    /// Tiene animación propia de máquina (no un símbolo del sistema).
+    var isMachine: Bool {
+        switch self {
+        case .legPress45, .legExtension, .legCurl, .hackSquat: return true
+        default: return false
+        }
+    }
 }
 
 struct Exercise: Codable, Identifiable, Hashable {
@@ -244,6 +254,14 @@ enum ExerciseLibrary {
                  tip: "Descansá 60 s entre series. Paso largo y torso erguido.", symbol: "figure.walk", motion: .squat),
         Exercise(id: "prensa", name: "Prensa", group: "Piernas", kind: .reps, sets: 3, target: 12, weight: 120, usesWeight: true, step: 10,
                  tip: "Descansá 90 s entre series. No bloquees las rodillas arriba.", symbol: "figure.strengthtraining.functional", motion: .squat),
+        Exercise(id: "prensa45", name: "Prensa 45°", group: "Piernas", kind: .reps, sets: 4, target: 10, weight: 140, usesWeight: true, step: 10,
+                 tip: "Descansá 90 s entre series. Bajá hasta que las rodillas formen 90 grados, sin despegar la cadera del asiento.", symbol: "figure.strengthtraining.functional", motion: .legPress45),
+        Exercise(id: "extcuadriceps", name: "Extensión de cuádriceps en sillón", group: "Piernas", kind: .reps, sets: 3, target: 12, weight: 35, usesWeight: true, step: 2.5,
+                 tip: "Descansá 60 s entre series. Extendé por completo, sostené un segundo y bajá lento.", symbol: "figure.strengthtraining.functional", motion: .legExtension),
+        Exercise(id: "curlfemoral", name: "Curl femoral sentado en sillón", group: "Piernas", kind: .reps, sets: 3, target: 12, weight: 30, usesWeight: true, step: 2.5,
+                 tip: "Descansá 60 s entre series. Llevá los talones bien atrás y volvé despacio, sin que el peso golpee.", symbol: "figure.strengthtraining.functional", motion: .legCurl),
+        Exercise(id: "hack", name: "Sentadilla hack en máquina", group: "Piernas", kind: .reps, sets: 4, target: 10, weight: 60, usesWeight: true, step: 5,
+                 tip: "Descansá 90 s entre series. Espalda apoyada en el respaldo y rodillas en la línea de los pies.", symbol: "figure.strengthtraining.functional", motion: .hackSquat),
         Exercise(id: "militar", name: "Press militar con mancuernas", group: "Hombros", kind: .reps, sets: 3, target: 10, weight: 14, usesWeight: true, step: 2,
                  tip: "Descansá 75 s entre series. Codos apenas adelante.", symbol: "figure.strengthtraining.traditional", motion: .press),
         Exercise(id: "laterales", name: "Elevaciones laterales", group: "Hombros", kind: .reps, sets: 3, target: 15, weight: 6, usesWeight: true, step: 1,

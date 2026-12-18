@@ -9,7 +9,8 @@ Diseño **Liquid Glass**: tarjetas y hojas de vidrio esmerilado sobre un fondo d
 - **Mis rutinas**: la rutina que toca hoy y todas tus rutinas. El modo se elige en Ajustes:
   - *Días fijos*: cada rutina tiene sus días y la app te muestra la de hoy.
   - *En orden*: te toca la que sigue a la última que hiciste, sin importar el día. Podés saltearla ("Prefiero hacer la siguiente").
-- **Editor de rutinas**: nombre, días y ejercicios de una biblioteca filtrable por grupo muscular. Tocando un ejercicio cambiás sus series, repeticiones, peso y su lugar en la rutina.
+- **Editor de rutinas**: nombre, días y ejercicios de una biblioteca filtrable por grupo muscular. Tocando un ejercicio cambiás sus series, repeticiones, peso y su lugar en la rutina; los números se pueden escribir con el teclado o ajustar con − y +. El botón ▶ de cada ejercicio (en la lista y al agregar) abre una vista previa con la animación y el consejo.
+- **Máquinas de pierna con animación propia**: Prensa 45°, Extensión de cuádriceps en sillón, Curl femoral sentado en sillón y Sentadilla hack en máquina.
 - **Ejercicio actual**: un ejercicio por pantalla con una figura animada (se puede pausar), el consejo y una tabla de series donde anotás peso y repeticiones y las vas tildando. Si tocás Completado sin tildar todas, pregunta cuántas hiciste.
 - **¿Cuántas repeticiones más te salían?**: al terminar la última serie la app pregunta y ajusta el peso (o las repeticiones) para la próxima vez.
 - **Terminar antes**: podés cortar el entrenamiento, ver el resumen y guardar lo que hiciste.

@@ -24,6 +24,7 @@ struct RootView: View {
     }
 
     @State private var tab: Tab = .routines
+    @EnvironmentObject private var keyboard: KeyboardObserver
 
     var body: some View {
         ZStack {
@@ -36,10 +37,29 @@ struct RootView: View {
                 }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                tabBar
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 4)
-                    .padding(.top, 8)
+                Group {
+                    if keyboard.visible {
+                        // Mientras escribís un número, en lugar de las pestañas aparece "Listo".
+                        HStack {
+                            Spacer()
+                            Button { dismissKeyboard() } label: {
+                                Text("Listo")
+                                    .font(.barlow(17, .semibold))
+                                    .foregroundStyle(Theme.accentText)
+                                    .padding(.horizontal, 22)
+                                    .frame(height: 44)
+                                    .contentShape(Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .glassControl(Capsule())
+                        }
+                    } else {
+                        tabBar
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 4)
+                .padding(.top, 8)
             }
         }
     }

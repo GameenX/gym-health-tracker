@@ -6,6 +6,7 @@ struct GymHealthTrackerApp: App {
     @StateObject private var store = AppStore()
     @StateObject private var health = HealthManager()
     @StateObject private var heartMonitor = BluetoothHeartRateMonitor()
+    @StateObject private var keyboard = KeyboardObserver()
 
     var body: some Scene {
         WindowGroup {
@@ -13,6 +14,7 @@ struct GymHealthTrackerApp: App {
                 .environmentObject(store)
                 .environmentObject(health)
                 .environmentObject(heartMonitor)
+                .environmentObject(keyboard)
                 .tint(Theme.accent)
                 .modifier(AppearanceModifier(appearance: store.appearance))
                 .onAppear {

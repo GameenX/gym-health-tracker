@@ -9,7 +9,16 @@ struct ExerciseFigure: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !playing || reduceMotion)) { ctx in
             let t = ctx.date.timeIntervalSinceReferenceDate
-            let p = (playing && !reduceMotion) ? sin(t * 2 * .pi / period) : 0
+            let animating = playing && !reduceMotion
+            let p = animating ? sin(t * 2 * .pi / period) : 0
+            if exercise.motion.isMachine {
+                // 0 → 1 → 0 con aceleración suave. En pausa queda donde estaba;
+                // con "Reducir movimiento" muestra la mitad del recorrido.
+                let phase = reduceMotion ? 0.5 : 0.5 - 0.5 * cos(t * 2 * .pi / period)
+                MachineFigure(motion: exercise.motion, phase: phase)
+                    .frame(maxWidth: 300, maxHeight: 170)
+                    .padding(.horizontal, 8)
+            } else {
             VStack(spacing: 6) {
                 figure(phase: p)
                 Capsule()
@@ -24,6 +33,7 @@ struct ExerciseFigure: View {
                         }
                     }
             }
+            }
         }
         .accessibilityElement()
         .accessibilityLabel("\(exercise.name), animación")
@@ -33,6 +43,7 @@ struct ExerciseFigure: View {
         switch exercise.motion {
         case .cardio: return 1.6
         case .hold: return 2.0
+        case .legPress45, .legExtension, .legCurl, .hackSquat: return 2.8
         default: return 2.4
         }
     }
@@ -57,6 +68,8 @@ struct ExerciseFigure: View {
             base.scaleEffect(1 + 0.015 * p)
         case .cardio:
             base.offset(x: 12 * p).rotationEffect(.degrees(-4 * p))
+        case .legPress45, .legExtension, .legCurl, .hackSquat:
+            base
         }
     }
 }

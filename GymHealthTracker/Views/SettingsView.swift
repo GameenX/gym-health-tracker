@@ -60,14 +60,8 @@ struct SettingsView: View {
                             Text("Cuando te sobran 3 o más repeticiones.").font(.barlow(15)).foregroundStyle(Theme.muted)
                         }
                         Spacer(minLength: 0)
-                        StepperControl(
-                            value: Num.format(store.weightIncrement) + " kg",
-                            label: "Cuánto sube el peso",
-                            canDecrease: store.weightIncrement > 0.5,
-                            canIncrease: store.weightIncrement < 10,
-                            decrease: { store.weightIncrement = max(0.5, store.weightIncrement - 0.5) },
-                            increase: { store.weightIncrement = min(10, store.weightIncrement + 0.5) }
-                        )
+                        NumberStepper(label: "Cuánto sube el peso", value: store.weightIncrement, unit: " kg",
+                                      decimals: true, step: 0.5, range: 0.5...10) { store.weightIncrement = $0 }
                     }
                     .padding(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 8))
                     .frame(minHeight: 64)
@@ -299,29 +293,86 @@ struct SettingsView: View {
     }
 }
 
-/// − valor + con botones de vidrio de 44 pt.
-struct StepperControl: View {
-    let value: String
+/// − valor + con botones de vidrio de 44 pt. Tocando el número se escribe con el teclado.
+struct NumberStepper: View {
     let label: String
-    var canDecrease = true
-    var canIncrease = true
+    let value: Double
+    var unit = ""
+    /// Texto cuando el valor es 0 (por ejemplo, "Sin peso").
+    var zeroText: String? = nil
+    var decimals = false
+    var step: Double = 1
+    var range: ClosedRange<Double> = 0...999
     var valueWidth: CGFloat = 64
     var valueSize: CGFloat = 24
-    let decrease: () -> Void
-    let increase: () -> Void
+    let onChange: (Double) -> Void
+
+    @State private var text = ""
+    @FocusState private var focused: Bool
+
+    private var display: String {
+        if value == 0, let zeroText { return zeroText }
+        return Num.format(value) + unit
+    }
 
     var body: some View {
         HStack(spacing: 6) {
-            GlassIconButton(systemName: "minus", label: "Menos " + label.lowercased(), style: .subtle, enabled: canDecrease, action: decrease)
-            Text(value)
-                .font(.condensed(valueSize))
-                .foregroundStyle(Theme.ink)
-                .monospacedDigit()
-                .frame(minWidth: valueWidth)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .accessibilityLabel("\(label): \(value)")
-            GlassIconButton(systemName: "plus", label: "Más " + label.lowercased(), style: .subtle, enabled: canIncrease, action: increase)
+            GlassIconButton(systemName: "minus", label: "Menos " + label.lowercased(), style: .subtle,
+                            enabled: value > range.lowerBound) {
+                focused = false
+                set(value - step)
+            }
+            ZStack {
+                TextField("", text: $text)
+                    .keyboardType(decimals ? .decimalPad : .numberPad)
+                    .focused($focused)
+                    .multilineTextAlignment(.center)
+                    .font(.condensed(valueSize))
+                    .foregroundStyle(Theme.ink)
+                    .monospacedDigit()
+                    // Sin foco queda casi invisible pero se puede tocar para escribir.
+                    .opacity(focused ? 1 : 0.02)
+                    .accessibilityLabel(label)
+                    .accessibilityValue(display)
+                    .accessibilityHint("Tocá dos veces para escribir el valor")
+                if !focused {
+                    Text(display)
+                        .font(.condensed(valueSize))
+                        .foregroundStyle(Theme.ink)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(width: valueWidth, height: 44)
+            .background {
+                if focused {
+                    RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.field)
+                    RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.accentText, lineWidth: 1.5)
+                }
+            }
+            GlassIconButton(systemName: "plus", label: "Más " + label.lowercased(), style: .subtle,
+                            enabled: value < range.upperBound) {
+                focused = false
+                set(value + step)
+            }
         }
+        .onChange(of: focused) { _, isFocused in
+            if isFocused { text = value == 0 && zeroText != nil ? "" : Num.format(value) }
+        }
+        .onChange(of: text) { _, newText in
+            // Se guarda mientras escribís; fuera de rango se ajusta al límite.
+            guard focused else { return }
+            let cleaned = newText.trimmingCharacters(in: .whitespaces)
+            if cleaned.isEmpty { return }
+            set(Num.parse(cleaned))
+        }
+    }
+
+    private func set(_ v: Double) {
+        let rounded = decimals ? (v * 100).rounded() / 100 : v.rounded()
+        onChange(min(range.upperBound, max(range.lowerBound, rounded)))
     }
 }
