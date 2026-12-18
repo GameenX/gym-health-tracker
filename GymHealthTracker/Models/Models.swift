@@ -109,6 +109,28 @@ struct Routine: Codable, Identifiable, Hashable {
     }
 }
 
+/// Ajustes › Apariencia.
+enum Appearance: String, Codable, CaseIterable, Identifiable {
+    case light, dark, system
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .light: return "Claro"
+        case .dark: return "Oscuro"
+        case .system: return "Sistema"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .light: return "sun.max"
+        case .dark: return "moon"
+        case .system: return "circle.lefthalf.filled"
+        }
+    }
+}
+
 enum ScheduleMode: String, Codable {
     case fixedDays, inOrder
 }

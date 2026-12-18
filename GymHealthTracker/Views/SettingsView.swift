@@ -74,6 +74,9 @@ struct SettingsView: View {
                 }
                 .glassCard(20)
 
+                sectionTitle("Apariencia")
+                appearancePicker
+
                 sectionTitle("Fondo")
                 LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(AppBackgroundPreset.all) { preset in
@@ -85,7 +88,7 @@ struct SettingsView: View {
                     }
                     photoTile
                 }
-                Text("La foto se ve desenfocada y aclarada para que el texto se siga leyendo.")
+                Text("Cada fondo tiene una versión clara y una oscura, según la apariencia. La foto se ve desenfocada y con un velo para que el texto se siga leyendo.")
                     .font(.barlow(14))
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 4)
@@ -122,6 +125,40 @@ struct SettingsView: View {
             .padding(.leading, 4)
             .padding(.bottom, 8)
             .accessibilityAddTraits(.isHeader)
+    }
+
+    private var appearancePicker: some View {
+        HStack(spacing: 4) {
+            ForEach(Appearance.allCases) { option in
+                let on = store.appearance == option
+                Button {
+                    withAnimation(.easeInOut(duration: 0.25)) { store.appearance = option }
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: option.icon)
+                            .font(.system(size: 18, weight: .medium))
+                        Text(option.title)
+                            .font(.barlow(15, .semibold))
+                    }
+                    .foregroundStyle(on ? Theme.accentText : Theme.ink)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 62)
+                    .background {
+                        if on {
+                            RoundedRectangle(cornerRadius: 15, style: .continuous)
+                                .fill(Theme.pill)
+                                .shadow(color: Theme.shadow, radius: 4, y: 2)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Apariencia \(option.title)")
+                .accessibilityAddTraits(on ? [.isSelected] : [])
+            }
+        }
+        .padding(5)
+        .glassCard(20)
     }
 
     private func modeRow(_ mode: ScheduleMode, title: String, desc: String) -> some View {
@@ -202,7 +239,7 @@ struct SettingsView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .strokeBorder(selected ? Theme.accent : .white.opacity(0.8), lineWidth: selected ? 3 : 1)
+                        .strokeBorder(selected ? Theme.accent : Theme.glassHighlight, lineWidth: selected ? 3 : 1)
                 }
                 .overlay(alignment: .topTrailing) {
                     if selected {
@@ -214,10 +251,10 @@ struct SettingsView: View {
                             .padding(6)
                     }
                 }
-                .shadow(color: Theme.ink.opacity(0.10), radius: 8, y: 4)
+                .shadow(color: Theme.shadow, radius: 8, y: 4)
             Text(name)
                 .font(.barlow(14, selected ? .semibold : .medium))
-                .foregroundStyle(selected ? Theme.accent : Theme.ink)
+                .foregroundStyle(selected ? Theme.accentText : Theme.ink)
         }
     }
 
@@ -240,7 +277,7 @@ struct SettingsView: View {
     private var photoPreview: some View {
         if loadingPhoto {
             ZStack {
-                Color.white.opacity(0.5)
+                Theme.glassFill
                 ProgressView()
             }
         } else if let image = store.backgroundImage {
@@ -248,11 +285,11 @@ struct SettingsView: View {
         } else {
             ZStack {
                 Rectangle().fill(.ultraThinMaterial)
-                Color.white.opacity(0.4)
+                Theme.glassFill
                 VStack(spacing: 6) {
                     Image(systemName: "photo.badge.plus")
                         .font(.system(size: 26, weight: .regular))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                     Text("Elegir")
                         .font(.barlow(13, .semibold))
                         .foregroundStyle(Theme.muted)

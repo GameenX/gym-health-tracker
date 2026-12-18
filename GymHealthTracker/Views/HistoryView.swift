@@ -83,7 +83,7 @@ struct HistoryView: View {
             }
             Spacer(minLength: 0)
             Sparkline(values: line.values)
-                .stroke(Theme.accent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                .stroke(Theme.accentText, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 .frame(width: 76, height: 32)
                 .accessibilityHidden(true)
             Text(line.now)

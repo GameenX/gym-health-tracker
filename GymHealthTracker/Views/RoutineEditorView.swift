@@ -31,10 +31,10 @@ struct RoutineEditorView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Button("Cancelar") { dismiss() }
-                    .buttonStyle(PlainTextButtonStyle(color: Theme.accent, weight: .medium))
+                    .buttonStyle(PlainTextButtonStyle(color: Theme.accentText, weight: .medium))
                 Spacer()
                 Button("Guardar", action: save)
-                    .buttonStyle(PlainTextButtonStyle(color: Theme.accent))
+                    .buttonStyle(PlainTextButtonStyle(color: Theme.accentText))
             }
 
             Text(isNew ? "Nueva rutina" : "Editar rutina")
@@ -54,7 +54,7 @@ struct RoutineEditorView: View {
                 .submitLabel(.done)
                 .padding(.horizontal, 14)
                 .frame(height: 52)
-                .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(Theme.field, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .strokeBorder(!error.isEmpty && nameMissing ? Theme.red : Theme.line, lineWidth: 2)
@@ -136,10 +136,10 @@ struct RoutineEditorView: View {
             } label: {
                 Label("Agregar ejercicios", systemImage: "plus")
                     .font(.barlow(17, .semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
                     .frame(maxWidth: .infinity)
                     .frame(height: 56)
-                    .background(.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .background(Theme.control, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.accent, lineWidth: 2))
             }
             .buttonStyle(.plain)
@@ -187,7 +187,7 @@ struct RoutineEditorView: View {
                 .foregroundStyle(on ? Color.white : Theme.ink)
                 .frame(maxWidth: .infinity)
                 .frame(height: 46)
-                .background(on ? Theme.accent : Color.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .background(on ? Theme.accent : Theme.field, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(on ? Theme.accent : Theme.idle, lineWidth: 2))
         }
         .buttonStyle(.plain)
@@ -205,7 +205,7 @@ struct RoutineEditorView: View {
                         .frame(width: 20, alignment: .leading)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(ex.name).font(.barlow(16, .semibold)).foregroundStyle(Theme.ink)
-                        Text(ex.shortDetail).font(.barlow(14, .medium)).foregroundStyle(Theme.accent)
+                        Text(ex.shortDetail).font(.barlow(14, .medium)).foregroundStyle(Theme.accentText)
                     }
                     Spacer(minLength: 0)
                 }
@@ -388,10 +388,10 @@ struct ExercisePickerSheet: View {
                         Button { filter = g } label: {
                             Text(g)
                                 .font(.barlow(15, .semibold))
-                                .foregroundStyle(on ? Color.white : Theme.ink)
+                                .foregroundStyle(on ? Theme.selectedText : Theme.ink)
                                 .padding(.horizontal, 14)
                                 .frame(height: 38)
-                                .background(on ? Theme.ink : Color.white.opacity(0.55), in: Capsule())
+                                .background(on ? Theme.selectedFill : Theme.control, in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
@@ -434,7 +434,7 @@ struct ExercisePickerSheet: View {
                 Spacer(minLength: 0)
                 ZStack {
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(on ? Theme.accent : Color.white)
+                        .fill(on ? Theme.accent : Theme.solid)
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
                         .strokeBorder(on ? Theme.accent : Theme.checkBorder, lineWidth: 2)
                     if on {

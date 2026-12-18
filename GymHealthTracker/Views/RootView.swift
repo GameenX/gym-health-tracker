@@ -57,14 +57,14 @@ struct RootView: View {
                         Text(t.title)
                             .font(.barlow(12, .semibold))
                     }
-                    .foregroundStyle(selected ? Theme.accent : Theme.muted)
+                    .foregroundStyle(selected ? Theme.accentText : Theme.muted)
                     .frame(maxWidth: .infinity)
                     .frame(height: 54)
                     .background {
                         if selected {
                             Capsule()
-                                .fill(.white.opacity(0.85))
-                                .shadow(color: Theme.ink.opacity(0.10), radius: 4, y: 2)
+                                .fill(Theme.pill)
+                                .shadow(color: Theme.shadow, radius: 4, y: 2)
                         }
                     }
                     .contentShape(Capsule())

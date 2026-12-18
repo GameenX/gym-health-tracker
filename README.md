@@ -15,11 +15,13 @@ Diseño **Liquid Glass**: tarjetas y hojas de vidrio esmerilado sobre un fondo d
 - **Terminar antes**: podés cortar el entrenamiento, ver el resumen y guardar lo que hiciste.
 - **Rutina completa**: calorías activas estimadas, minutos, pulso promedio, los ajustes para la próxima y **Guardar en Salud**.
 - **Historial**: entrenamientos y minutos de la semana, progreso de tus ejercicios principales y la lista de entrenamientos.
-- **Ajustes**: modo de la rutina, orden de la rotación, guardar o no en Salud, cuánto sube el peso y el **fondo**.
+- **Ajustes**: modo de la rutina, orden de la rotación, guardar o no en Salud, cuánto sube el peso, la **apariencia** y el **fondo**.
 
-### Fondos
+### Apariencia y fondos
 
-En Ajustes › Fondo podés elegir uno de los fondos que vienen con la app (Discos, Atardecer, Menta, Aurora, Lavanda y Neutro) o usar una foto tuya. La foto se muestra desenfocada y aclarada para que el texto se siga leyendo.
+En Ajustes › Apariencia elegís **Claro**, **Oscuro** o **Sistema** (sigue el modo del iPhone, también cuando cambia solo de noche).
+
+En Ajustes › Fondo podés elegir uno de los fondos que vienen con la app (Discos, Atardecer, Menta, Aurora, Lavanda y Neutro) o usar una foto tuya. Cada fondo tiene una versión clara y una oscura que acompaña a la apariencia. La foto se muestra desenfocada y con un velo claro u oscuro para que el texto se siga leyendo.
 
 Lo que se guarda en Salud: un entrenamiento de *Fuerza tradicional* con su duración, las calorías activas y los pulsos que haya medido la app.
 

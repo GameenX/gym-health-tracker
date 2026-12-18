@@ -34,27 +34,27 @@ struct GlassBackground<S: InsettableShape>: ViewModifier {
                     lineWidth: 1
                 )
             }
-            .shadow(color: shadow ? Theme.ink.opacity(style == .dark ? 0.22 : 0.10) : .clear,
+            .shadow(color: shadow ? (style == .dark ? Theme.shadowStrong : Theme.shadow) : .clear,
                     radius: style == .dark ? 17 : 15, y: style == .dark ? 14 : 10)
     }
 
     private var fill: Color {
         switch style {
-        case .light: return .white.opacity(0.5)
-        case .dark: return Theme.ink.opacity(0.72)
-        case .subtle: return .white.opacity(0.6)
+        case .light: return Theme.glassFill
+        case .dark: return Theme.darkGlass
+        case .subtle: return Theme.glassSubtle
         }
     }
 
     private var highlight: Color {
-        style == .dark ? .white.opacity(0.35) : .white.opacity(0.95)
+        style == .dark ? .white.opacity(0.35) : Theme.glassHighlight
     }
 
     private var edge: Color {
         switch style {
-        case .light: return .white.opacity(0.7)
+        case .light: return Theme.glassEdge
         case .dark: return .white.opacity(0.22)
-        case .subtle: return .white.opacity(0.5)
+        case .subtle: return Theme.glassEdge
         }
     }
 }
@@ -72,7 +72,7 @@ extension View {
         if #available(iOS 26.0, *) {
             switch style {
             case .dark:
-                self.glassEffect(.regular.tint(Theme.ink.opacity(0.72)).interactive(), in: shape)
+                self.glassEffect(.regular.tint(Theme.darkGlass).interactive(), in: shape)
             case .light, .subtle:
                 self.glassEffect(.regular.interactive(), in: shape)
             }
@@ -146,7 +146,7 @@ struct GlassOutlineButtonStyle: ButtonStyle {
             .foregroundStyle(color)
             .frame(maxWidth: .infinity)
             .frame(height: height)
-            .background(.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Theme.control, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.line, lineWidth: 1.5))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }

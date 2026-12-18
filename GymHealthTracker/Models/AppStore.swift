@@ -16,6 +16,7 @@ final class AppStore: ObservableObject {
         var backgroundID: String?
         var healthEnabled: Bool?
         var weightIncrement: Double?
+        var appearance: Appearance?
     }
 
     @Published var routines: [Routine] { didSet { save() } }
@@ -33,6 +34,8 @@ final class AppStore: ObservableObject {
     @Published var healthEnabled: Bool { didSet { save() } }
     /// Cuánto sube (o baja) el peso según la respuesta del final, en kg.
     @Published var weightIncrement: Double { didSet { save() } }
+    /// Claro, oscuro o el del sistema.
+    @Published var appearance: Appearance { didSet { save() } }
 
     private var loading = true
     private static let url: URL = {
@@ -54,7 +57,8 @@ final class AppStore: ObservableObject {
             history: [],
             backgroundID: nil,
             healthEnabled: nil,
-            weightIncrement: nil
+            weightIncrement: nil,
+            appearance: nil
         )
         routines = snap.routines
         // Suma a la biblioteca los ejercicios nuevos de versiones posteriores.
@@ -68,6 +72,7 @@ final class AppStore: ObservableObject {
         backgroundID = snap.backgroundID ?? AppBackgroundPreset.default.id
         healthEnabled = snap.healthEnabled ?? true
         weightIncrement = snap.weightIncrement ?? 2.5
+        appearance = snap.appearance ?? .system
         backgroundImage = (try? Data(contentsOf: Self.photoURL)).flatMap(UIImage.init(data:))
         if backgroundID == AppBackgroundPreset.photoID && backgroundImage == nil {
             backgroundID = AppBackgroundPreset.default.id
@@ -79,7 +84,8 @@ final class AppStore: ObservableObject {
         guard !loading else { return }
         let snap = Snapshot(routines: routines, library: library, mode: mode,
                             lastRoutineID: lastRoutineID, lastRoutineDate: lastRoutineDate, history: history,
-                            backgroundID: backgroundID, healthEnabled: healthEnabled, weightIncrement: weightIncrement)
+                            backgroundID: backgroundID, healthEnabled: healthEnabled, weightIncrement: weightIncrement,
+                            appearance: appearance)
         if let data = try? JSONEncoder().encode(snap) {
             try? data.write(to: Self.url, options: .atomic)
         }

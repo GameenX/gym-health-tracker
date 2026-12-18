@@ -248,7 +248,7 @@ struct WorkoutView: View {
                                         .font(.system(size: 16))
                                         .foregroundStyle(Theme.ink)
                                         .frame(width: 44, height: 44)
-                                        .background(.white.opacity(0.6), in: Circle())
+                                        .background(Theme.glassSubtle, in: Circle())
                                 }
                                 .buttonStyle(.plain)
                                 .accessibilityLabel(session.playing ? "Pausar animación" : "Reproducir animación")
@@ -262,7 +262,7 @@ struct WorkoutView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Ejercicio \(session.current + 1) de \(session.total)\(session.currentDone ? ", ya hecho" : "")")
                             .font(.barlow(15, .semibold))
-                            .foregroundStyle(Theme.accent)
+                            .foregroundStyle(Theme.accentText)
                         Text(ex.name)
                             .font(.condensed(40))
                             .foregroundStyle(Theme.ink)
@@ -344,7 +344,7 @@ struct WorkoutView: View {
                         withAnimation(.easeOut(duration: 0.15)) { session.toggleSet(k) }
                     } label: {
                         ZStack {
-                            Circle().fill(row.done ? Theme.accent : Color.white)
+                            Circle().fill(row.done ? Theme.accent : Theme.solid)
                             Circle().stroke(row.done ? Theme.accent : Theme.checkBorder, lineWidth: 2)
                             Image(systemName: "checkmark")
                                 .font(.system(size: 17, weight: .bold))
@@ -376,9 +376,9 @@ struct WorkoutView: View {
             .foregroundStyle(Theme.ink)
             .padding(.horizontal, 10)
             .frame(width: width, height: 40)
-            .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Theme.field, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(focused == id ? Theme.accent : Theme.line, lineWidth: 1.5))
+                .stroke(focused == id ? Theme.accentText : Theme.line, lineWidth: 1.5))
             .accessibilityLabel(label)
     }
 
@@ -401,7 +401,7 @@ struct WorkoutView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("\(session.count) de \(session.total) ejercicios")
                         .font(.barlow(16, .semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentText)
                     Text(session.allDone ? "Rutina completa" : "Entrenamiento terminado")
                         .font(.condensed(54))
                         .foregroundStyle(Theme.ink)
@@ -565,7 +565,7 @@ struct EffortSheet: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 8)
                     .frame(minHeight: 60)
-                    .background(.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Theme.control, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Theme.line, lineWidth: 1.5))
                     .contentShape(Rectangle())
                 }
@@ -595,7 +595,7 @@ struct ExerciseListSheet: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button("Cerrar") { dismiss() }
-                    .buttonStyle(PlainTextButtonStyle(color: Theme.accent))
+                    .buttonStyle(PlainTextButtonStyle(color: Theme.accentText))
             }
             .padding(EdgeInsets(top: 12, leading: 8, bottom: 8, trailing: 4))
 
@@ -628,7 +628,7 @@ struct ExerciseListSheet: View {
                                         .frame(width: 30, height: 30)
                                         .background(Theme.accent, in: Circle())
                                 } else if isCurrent {
-                                    Text("Ahora").font(.barlow(14, .semibold)).foregroundStyle(Theme.accent)
+                                    Text("Ahora").font(.barlow(14, .semibold)).foregroundStyle(Theme.accentText)
                                 }
                             }
                             .padding(.horizontal, 10)

@@ -19,7 +19,7 @@ struct HeartRateSheet: View {
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 Button("Cerrar") { dismiss() }
-                    .buttonStyle(PlainTextButtonStyle(color: Theme.accent))
+                    .buttonStyle(PlainTextButtonStyle(color: Theme.accentText))
             }
             .padding(.top, 12)
 
@@ -83,7 +83,7 @@ struct HeartRateSheet: View {
                                 Image(systemName: "heart.circle.fill").foregroundStyle(Theme.heart)
                                 Text(d.name).font(.barlow(16, .semibold)).foregroundStyle(Theme.ink)
                                 Spacer()
-                                Text("Conectar").font(.barlow(15, .semibold)).foregroundStyle(Theme.accent)
+                                Text("Conectar").font(.barlow(15, .semibold)).foregroundStyle(Theme.accentText)
                             }
                             .frame(minHeight: 48)
                             .contentShape(Rectangle())
@@ -159,7 +159,7 @@ struct HeartRateSheet: View {
                         .buttonStyle(PrimaryButtonStyle(height: 44))
                         .frame(width: 120)
                         Button("Repetir") { camera.start() }
-                            .buttonStyle(PlainTextButtonStyle(color: Theme.accent, size: 15))
+                            .buttonStyle(PlainTextButtonStyle(color: Theme.accentText, size: 15))
                     }
                 }
             case .failed(let message):
