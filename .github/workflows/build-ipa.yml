@@ -1,0 +1,92 @@
+name: Compilar IPA y publicar release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 40
+    env:
+      APP_NAME: GymHealthTracker
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Elegir Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      - name: Generar el proyecto con XcodeGen
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Definir versión
+        id: version
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="v1.0.${GITHUB_RUN_NUMBER}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Compilar (sin firma)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project "${APP_NAME}.xcodeproj" \
+            -scheme "${APP_NAME}" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            MARKETING_VERSION="${{ steps.version.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee build.log | grep -E "error:|warning: .*GymHealthTracker/|BUILD (SUCCEEDED|FAILED)" || true
+          test -d "build/Build/Products/Release-iphoneos/${APP_NAME}.app"
+
+      - name: Empaquetar IPA
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R "build/Build/Products/Release-iphoneos/${APP_NAME}.app" Payload/
+          # Firma ad-hoc con los permisos de HealthKit, para que Sideloadly/AltStore los conserven al volver a firmar.
+          codesign --force --sign - --entitlements "${APP_NAME}/${APP_NAME}.entitlements" "Payload/${APP_NAME}.app"
+          codesign -d --entitlements - "Payload/${APP_NAME}.app" || true
+          zip -qry "${APP_NAME}-${{ steps.version.outputs.version }}.ipa" Payload
+          ls -lh *.ipa
+
+      - name: Guardar log si falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: Gym Health Tracker ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          files: ${{ env.APP_NAME }}-${{ steps.version.outputs.version }}.ipa
+          body: |
+            IPA sin firmar (firma ad-hoc). Para instalarla en tu iPhone, firmala con tu Apple ID usando
+            [Sideloadly](https://sideloadly.io) o [AltStore](https://altstore.io). Ver el README.
+
+            Commit: ${{ github.sha }}
