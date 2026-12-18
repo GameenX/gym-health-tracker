@@ -16,6 +16,10 @@ final class WorkoutSession: ObservableObject, Identifiable {
     @Published var feedback: [Int: Effort] = [:]
     @Published var adjustments: [Int: Adjustment] = [:]
     @Published var askOpen = false
+    /// "¿Hiciste las N series?" cuando tocás Completado sin tildar todas.
+    @Published var setsAskOpen = false
+    /// "¿Terminar el entrenamiento?"
+    @Published var quitOpen = false
     @Published var listOpen = false
     /// Revisando ejercicios después de terminar.
     @Published var reviewing = false
@@ -34,10 +38,13 @@ final class WorkoutSession: ObservableObject, Identifiable {
     @Published var bodyMassKg: Double = 70
 
     let completionID = UUID()
+    /// Cuánto sube o baja el peso (Ajustes).
+    let increment: Double
 
-    init(routine: Routine, exercises: [Exercise]) {
+    init(routine: Routine, exercises: [Exercise], increment: Double = 2.5) {
         self.routine = routine
         self.exercises = exercises
+        self.increment = increment
         self.logs = exercises.map { ex in
             (0..<max(1, ex.sets)).map { _ in
                 SetLog(weight: ex.usesWeight ? Num.format(ex.weight) : "", value: String(ex.target), done: false)
@@ -65,18 +72,19 @@ final class WorkoutSession: ObservableObject, Identifiable {
     }
 
     var primaryLabel: String {
-        if currentDone { return nextPending(from: current) == nil ? "Volver al resumen" : "Ir al siguiente" }
+        if currentDone { return nextPending(from: current) == nil || endedEarly ? "Volver al resumen" : "Ir al siguiente" }
         return "Completado"
     }
 
     var lastSetText: String {
-        guard let ex = currentExercise, let last = logs[current].last else { return "" }
+        guard let ex = currentExercise, let last = logs[current].last(where: \.done) ?? logs[current].last else { return "" }
         if ex.usesWeight && Num.parse(last.weight) > 0 { return "\(last.weight) kg x \(last.value)" }
         return last.value + ex.kind.longUnit
     }
 
     func advice(_ effort: Effort, for index: Int) -> Adjustment {
-        Adjustment.make(for: exercises[index], lastSet: logs[index].last, effort: effort)
+        let last = logs[index].last(where: \.done) ?? logs[index].last
+        return Adjustment.make(for: exercises[index], lastSet: last, effort: effort, increment: increment)
     }
 
     var elapsedMinutes: Int {
@@ -103,14 +111,33 @@ final class WorkoutSession: ObservableObject, Identifiable {
         if !currentDone && logs[current].allSatisfy(\.done) { askOpen = true }
     }
 
+    var tickedCount: Int { logs[current].filter(\.done).count }
+
+    /// Completado: si tildaste todas, pregunta el esfuerzo; si no, confirma cuántas series hiciste.
     func complete() {
+        if tickedCount == logs[current].count {
+            askOpen = true
+        } else {
+            setsAskOpen = true
+        }
+    }
+
+    /// "Sí, hice las N"
+    func confirmAllSets() {
         for k in logs[current].indices { logs[current][k].done = true }
+        setsAskOpen = false
+        askOpen = true
+    }
+
+    /// "Solo hice N": se guardan solo las tildadas.
+    func confirmTickedSets() {
+        setsAskOpen = false
         askOpen = true
     }
 
     func primaryAction() {
         if currentDone {
-            if let n = nextPending(from: current) { current = n } else { reviewing = false }
+            if !endedEarly, let n = nextPending(from: current) { current = n } else { reviewing = false }
         } else {
             complete()
         }
@@ -124,7 +151,7 @@ final class WorkoutSession: ObservableObject, Identifiable {
             feedback[current] = effort
             let adj = advice(effort, for: current)
             adjustments[current] = adj
-            store.apply(adj, to: exercises[current].id)
+            store.apply(adj, to: exercises[current].id, in: routine.id)
         }
         askOpen = false
         let next = nextPending(from: current, in: d)
@@ -142,6 +169,8 @@ final class WorkoutSession: ObservableObject, Identifiable {
     }
 
     func endEarly() {
+        quitOpen = false
+        listOpen = false
         endedEarly = true
         reviewing = false
         markEnded()
@@ -170,6 +199,22 @@ final class WorkoutSession: ObservableObject, Identifiable {
         }
     }
 
+    /// Mejor serie tildada de cada ejercicio hecho.
+    var results: [ExerciseResult] {
+        done.sorted().compactMap { i in
+            let ex = exercises[i]
+            let sets = logs[i].filter(\.done)
+            let best = sets.max { a, b in
+                let wa = Num.parse(a.weight), wb = Num.parse(b.weight)
+                return wa == wb ? (Int(a.value) ?? 0) < (Int(b.value) ?? 0) : wa < wb
+            }
+            guard let best else { return nil }
+            return ExerciseResult(exerciseID: ex.id, name: ex.name, kind: ex.kind,
+                                  weight: ex.usesWeight ? Num.parse(best.weight) : 0,
+                                  value: Int(best.value) ?? 0)
+        }
+    }
+
     func record(into store: AppStore) {
         guard count > 0 else { return }
         store.record(CompletedWorkout(
@@ -182,7 +227,8 @@ final class WorkoutSession: ObservableObject, Identifiable {
             exercisesTotal: total,
             kilocalories: kilocalories,
             averageHeartRate: averageHeartRate,
-            savedToHealth: savedToHealth
+            savedToHealth: savedToHealth,
+            results: results
         ))
     }
 

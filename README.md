@@ -4,13 +4,22 @@ App para iPhone (SwiftUI, iOS 17+) para seguir la rutina de ejercicios del día,
 
 ## Qué hace
 
-- **Mis rutinas**: dos modos.
+Diseño **Liquid Glass**: tarjetas y hojas de vidrio esmerilado sobre un fondo de color, y una barra de pestañas flotante (Rutinas, Historial, Ajustes). En iOS 26 los controles usan el Liquid Glass nativo del sistema; en iOS 17 y 18 se ven con el mismo vidrio esmerilado.
+
+- **Mis rutinas**: la rutina que toca hoy y todas tus rutinas. El modo se elige en Ajustes:
   - *Días fijos*: cada rutina tiene sus días y la app te muestra la de hoy.
-  - *En orden*: te toca la rutina que sigue a la última que hiciste, sin importar el día. Podés saltearla ("Prefiero hacer la siguiente") y cambiar el orden manteniendo presionada una rutina y arrastrándola.
-- **Editor de rutinas**: nombre, días y ejercicios elegidos de una biblioteca filtrable por grupo muscular.
-- **Ejercicio actual**: un ejercicio por pantalla con una figura animada (se puede pausar), el consejo, y una tabla de series donde anotás peso y repeticiones y las vas tildando.
+  - *En orden*: te toca la que sigue a la última que hiciste, sin importar el día. Podés saltearla ("Prefiero hacer la siguiente").
+- **Editor de rutinas**: nombre, días y ejercicios de una biblioteca filtrable por grupo muscular. Tocando un ejercicio cambiás sus series, repeticiones, peso y su lugar en la rutina.
+- **Ejercicio actual**: un ejercicio por pantalla con una figura animada (se puede pausar), el consejo y una tabla de series donde anotás peso y repeticiones y las vas tildando. Si tocás Completado sin tildar todas, pregunta cuántas hiciste.
 - **¿Cuántas repeticiones más te salían?**: al terminar la última serie la app pregunta y ajusta el peso (o las repeticiones) para la próxima vez.
+- **Terminar antes**: podés cortar el entrenamiento, ver el resumen y guardar lo que hiciste.
 - **Rutina completa**: calorías activas estimadas, minutos, pulso promedio, los ajustes para la próxima y **Guardar en Salud**.
+- **Historial**: entrenamientos y minutos de la semana, progreso de tus ejercicios principales y la lista de entrenamientos.
+- **Ajustes**: modo de la rutina, orden de la rotación, guardar o no en Salud, cuánto sube el peso y el **fondo**.
+
+### Fondos
+
+En Ajustes › Fondo podés elegir uno de los fondos que vienen con la app (Discos, Atardecer, Menta, Aurora, Lavanda y Neutro) o usar una foto tuya. La foto se muestra desenfocada y aclarada para que el texto se siga leyendo.
 
 Lo que se guarda en Salud: un entrenamiento de *Fuerza tradicional* con su duración, las calorías activas y los pulsos que haya medido la app.
 
@@ -52,8 +61,8 @@ GymHealthTracker/
   App/        punto de entrada
   Models/     rutinas, ejercicios, sesión de entrenamiento y almacenamiento local
   Services/   HealthKit, sensor Bluetooth de pulso, medición con la cámara
-  Views/      pantallas (inicio, editor, ejercicio, pulso)
-  Theme/      colores, tipografías (Barlow) y utilidades
+  Views/      pantallas (inicio, historial, ajustes, editor, ejercicio, pulso)
+  Theme/      colores, tipografías (Barlow), vidrio y fondos
   Resources/  íconos y fuentes
 project.yml   definición del proyecto para XcodeGen
 ```

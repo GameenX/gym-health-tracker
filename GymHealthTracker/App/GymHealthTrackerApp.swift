@@ -8,7 +8,7 @@ struct GymHealthTrackerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            RootView()
                 .environmentObject(store)
                 .environmentObject(health)
                 .environmentObject(heartMonitor)

@@ -4,6 +4,7 @@ import SwiftUI
 struct HeartRateSheet: View {
     @ObservedObject var session: WorkoutSession
     @EnvironmentObject private var health: HealthManager
+    @EnvironmentObject private var store: AppStore
     @EnvironmentObject private var monitor: BluetoothHeartRateMonitor
     @Environment(\.dismiss) private var dismiss
     @StateObject private var camera = CameraPulseMeter()
@@ -37,7 +38,6 @@ struct HeartRateSheet: View {
             .scrollIndicators(.hidden)
         }
         .padding(.horizontal, 20)
-        .background(Theme.background)
         .onDisappear {
             monitor.stopScan()
             camera.stop()
@@ -177,7 +177,10 @@ struct HeartRateSheet: View {
     private var healthCard: some View {
         card(icon: "heart.text.square.fill", title: "Desde Salud",
              subtitle: "Si usás otro reloj o pulsera (Garmin, Fitbit, Xiaomi, Samsung, Amazfit…) y su app sincroniza el pulso con Salud, aparece acá solo y cuenta en el promedio.") {
-            if !health.isAvailable {
+            if !store.healthEnabled {
+                Text("Está apagado en Ajustes › Guardar en Salud.")
+                    .font(.barlow(14)).foregroundStyle(Theme.muted)
+            } else if !health.isAvailable {
                 Text("Salud no está disponible en este dispositivo.")
                     .font(.barlow(14)).foregroundStyle(Theme.muted)
             } else if !health.isConnected {
@@ -215,7 +218,7 @@ struct HeartRateSheet: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .glassCard(20)
     }
 }
 

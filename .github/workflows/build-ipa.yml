@@ -24,7 +24,11 @@ jobs:
 
       - name: Elegir Xcode
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1)"
+          # Xcode 26 trae el SDK de iOS 26 (Liquid Glass nativo); si no está, se usa Xcode 16.
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | grep -viE "beta|release_candidate" | sort -V | tail -1)
+          if [ -z "$XC" ]; then XC=$(ls -d /Applications/Xcode_16*.app | sort -V | tail -1); fi
+          echo "Usando $XC"
+          sudo xcode-select -s "$XC"
           xcodebuild -version
 
       - name: Generar el proyecto con XcodeGen

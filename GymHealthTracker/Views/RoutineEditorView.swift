@@ -10,8 +10,13 @@ struct RoutineEditorView: View {
 
     @State private var error = ""
     @State private var pickerOpen = false
+    @State private var adjusting: AdjustTarget?
     @State private var confirmDelete = false
     @FocusState private var nameFocused: Bool
+
+    struct AdjustTarget: Identifiable {
+        let id: String
+    }
 
     init(routine: Routine, isNew: Bool) {
         _draft = State(initialValue: routine)
@@ -19,7 +24,8 @@ struct RoutineEditorView: View {
     }
 
     private var isOrder: Bool { store.mode == .inOrder }
-    private var selected: [Exercise] { draft.exerciseIDs.compactMap(store.exercise) }
+    private var selected: [Exercise] { draft.exerciseIDs.compactMap(store.exercise).map(draft.applying) }
+    private var nameMissing: Bool { draft.name.trimmingCharacters(in: .whitespaces).isEmpty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -39,6 +45,7 @@ struct RoutineEditorView: View {
 
             Text("Nombre")
                 .font(.barlow(15, .semibold))
+                .foregroundStyle(Theme.ink)
                 .padding(.top, 18)
             TextField("Por ejemplo, Piernas y glúteos", text: $draft.name)
                 .font(.barlow(17))
@@ -47,10 +54,10 @@ struct RoutineEditorView: View {
                 .submitLabel(.done)
                 .padding(.horizontal, 14)
                 .frame(height: 52)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(!error.isEmpty && draft.name.trimmingCharacters(in: .whitespaces).isEmpty ? Theme.red : Theme.line, lineWidth: 2)
+                        .strokeBorder(!error.isEmpty && nameMissing ? Theme.red : Theme.line, lineWidth: 2)
                 )
                 .padding(.top, 6)
                 .accessibilityLabel("Nombre")
@@ -62,37 +69,23 @@ struct RoutineEditorView: View {
                     .padding(.vertical, 12)
                     .padding(.horizontal, 14)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    .glassCard(14, shadow: false)
                     .padding(.top, 16)
             } else {
                 Text("Días")
                     .font(.barlow(15, .semibold))
+                    .foregroundStyle(Theme.ink)
                     .padding(.top, 18)
                 HStack(spacing: 4) {
                     ForEach(0..<7, id: \.self) { i in
-                        let on = draft.days.contains(i)
-                        Button {
-                            if on { draft.days.removeAll { $0 == i } } else { draft.days.append(i) }
-                            error = ""
-                        } label: {
-                            Text(DateText.dayLetters[i])
-                                .font(.barlow(16, .semibold))
-                                .foregroundStyle(on ? Color.white : Theme.ink)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 46)
-                                .background(on ? Theme.accent : Color.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(on ? Theme.accent : Theme.idle, lineWidth: 2))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(DateText.dayFull[i])
-                        .accessibilityAddTraits(on ? .isSelected : [])
+                        dayToggle(i)
                     }
                 }
                 .padding(.top, 6)
             }
 
             HStack(alignment: .firstTextBaseline) {
-                Text("Ejercicios").font(.barlow(15, .semibold))
+                Text("Ejercicios").font(.barlow(15, .semibold)).foregroundStyle(Theme.ink)
                 Spacer()
                 if !selected.isEmpty {
                     Text("\(selected.count) \(selected.count == 1 ? "elegido" : "elegidos"), unos \(selected.count * 8) min")
@@ -113,39 +106,21 @@ struct RoutineEditorView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     ForEach(Array(selected.enumerated()), id: \.element.id) { i, ex in
-                        HStack(spacing: 10) {
-                            Text("\(i + 1)")
-                                .font(.condensed(20, .semibold))
-                                .foregroundStyle(Theme.muted)
-                                .frame(width: 20, alignment: .leading)
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(ex.name).font(.barlow(16, .semibold)).foregroundStyle(Theme.ink)
-                                Text(ex.detail).font(.barlow(14)).foregroundStyle(Theme.muted)
-                            }
-                            Spacer(minLength: 0)
-                            Button {
-                                withAnimation { draft.exerciseIDs.removeAll { $0 == ex.id } }
-                            } label: {
-                                Image(systemName: "xmark")
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(Theme.muted)
-                                    .frame(width: 44, height: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel("Quitar \(ex.name)")
-                        }
-                        .padding(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 6))
-                        .frame(minHeight: 58)
-                        .overlay(alignment: .top) {
-                            if i > 0 { Rectangle().fill(Theme.divider).frame(height: 1) }
-                        }
+                        exerciseRow(ex, index: i)
+                    }
+                    if !selected.isEmpty {
+                        Text("Tocá un ejercicio para cambiar series, repeticiones, peso u orden.")
+                            .font(.barlow(14))
+                            .foregroundStyle(Theme.muted)
+                            .padding(EdgeInsets(top: 10, leading: 16, bottom: 14, trailing: 16))
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .overlay(alignment: .top) { Hairline() }
                     }
                 }
             }
             .scrollIndicators(.hidden)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .glassCard(20)
             .padding(.top, 6)
 
             if !error.isEmpty {
@@ -153,7 +128,6 @@ struct RoutineEditorView: View {
                     .font(.barlow(15, .medium))
                     .foregroundStyle(Theme.red)
                     .padding(.top, 10)
-                    .accessibilityAddTraits(.isStaticText)
             }
 
             Button {
@@ -165,8 +139,8 @@ struct RoutineEditorView: View {
                     .foregroundStyle(Theme.accent)
                     .frame(maxWidth: .infinity)
                     .frame(height: 56)
-                    .background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Theme.accent, lineWidth: 2))
+                    .background(.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.accent, lineWidth: 2))
             }
             .buttonStyle(.plain)
             .padding(.top, 12)
@@ -181,11 +155,16 @@ struct RoutineEditorView: View {
         .padding(.horizontal, 24)
         .padding(.top, 4)
         .padding(.bottom, 8)
-        .background(Theme.background.ignoresSafeArea())
+        .background { AppBackground() }
         .sheet(isPresented: $pickerOpen) {
             ExercisePickerSheet(selection: $draft.exerciseIDs)
                 .presentationDetents([.large])
-                .presentationCornerRadius(28)
+                .glassSheet()
+        }
+        .sheet(item: $adjusting) { target in
+            ExerciseAdjustSheet(routine: $draft, exerciseID: target.id)
+                .presentationDetents([.height(480)])
+                .glassSheet()
         }
         .confirmationDialog("¿Eliminar \(draft.name)?", isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("Eliminar rutina", role: .destructive) {
@@ -197,13 +176,75 @@ struct RoutineEditorView: View {
         .onChange(of: draft.exerciseIDs) { _, _ in error = "" }
     }
 
+    private func dayToggle(_ i: Int) -> some View {
+        let on = draft.days.contains(i)
+        return Button {
+            if on { draft.days.removeAll { $0 == i } } else { draft.days.append(i) }
+            error = ""
+        } label: {
+            Text(DateText.dayLetters[i])
+                .font(.barlow(16, .semibold))
+                .foregroundStyle(on ? Color.white : Theme.ink)
+                .frame(maxWidth: .infinity)
+                .frame(height: 46)
+                .background(on ? Theme.accent : Color.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(on ? Theme.accent : Theme.idle, lineWidth: 2))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(DateText.dayFull[i])
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func exerciseRow(_ ex: Exercise, index i: Int) -> some View {
+        HStack(spacing: 4) {
+            Button { adjusting = AdjustTarget(id: ex.id) } label: {
+                HStack(spacing: 10) {
+                    Text("\(i + 1)")
+                        .font(.condensed(20, .semibold))
+                        .foregroundStyle(Theme.muted)
+                        .frame(width: 20, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(ex.name).font(.barlow(16, .semibold)).foregroundStyle(Theme.ink)
+                        Text(ex.shortDetail).font(.barlow(14, .medium)).foregroundStyle(Theme.accent)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.leading, 10)
+                .frame(minHeight: 56)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Ajustar \(ex.name), \(ex.shortDetail)")
+
+            Button {
+                withAnimation {
+                    draft.exerciseIDs.removeAll { $0 == ex.id }
+                    draft.config?[ex.id] = nil
+                }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 15, weight: .semibold))
+                    .foregroundStyle(Theme.muted)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Quitar \(ex.name)")
+        }
+        .padding(.horizontal, 6)
+        .frame(minHeight: 58)
+        .overlay(alignment: .top) {
+            if i > 0 { Hairline() }
+        }
+    }
+
     private func save() {
         var missing: [String] = []
-        if draft.name.trimmingCharacters(in: .whitespaces).isEmpty { missing.append("el nombre") }
+        if nameMissing { missing.append("un nombre") }
         if !isOrder && draft.days.isEmpty { missing.append("al menos un día") }
-        if draft.exerciseIDs.isEmpty { missing.append("algún ejercicio") }
+        if draft.exerciseIDs.isEmpty { missing.append("al menos un ejercicio") }
         guard missing.isEmpty else {
-            error = "Para guardar falta " + DateText.joinSpanish(missing) + "."
+            error = "Para guardar, falta " + DateText.joinSpanish(missing) + "."
             return
         }
         var clean = draft
@@ -211,6 +252,111 @@ struct RoutineEditorView: View {
         clean.days = draft.days.sorted()
         store.upsert(clean)
         dismiss()
+    }
+}
+
+/// Hoja para ajustar un ejercicio dentro de la rutina: series, repeticiones, peso y orden.
+struct ExerciseAdjustSheet: View {
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.dismiss) private var dismiss
+    @Binding var routine: Routine
+    let exerciseID: String
+
+    private var base: Exercise? { store.exercise(exerciseID) }
+    private var index: Int { routine.exerciseIDs.firstIndex(of: exerciseID) ?? 0 }
+
+    var body: some View {
+        if let base {
+            let cfg = routine.config(for: base)
+            VStack(alignment: .leading, spacing: 6) {
+                SheetGrabber().padding(.top, 10)
+                Text(base.name)
+                    .font(.condensed(32))
+                    .foregroundStyle(Theme.ink)
+                    .padding(.top, 10)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Puesto \(index + 1) de \(routine.exerciseIDs.count)")
+                    .font(.barlow(15))
+                    .foregroundStyle(Theme.muted)
+                    .padding(.bottom, 6)
+
+                if base.kind != .minutes {
+                    row("Series", value: "\(cfg.sets)", canDecrease: cfg.sets > 1, canIncrease: cfg.sets < 10) {
+                        update { $0.sets = max(1, $0.sets - 1) }
+                    } increase: {
+                        update { $0.sets = min(10, $0.sets + 1) }
+                    }
+                }
+                row(targetLabel(base.kind), value: "\(cfg.target)", canDecrease: cfg.target > targetStep(base.kind), canIncrease: true) {
+                    update { $0.target = max(1, $0.target - targetStep(base.kind)) }
+                } increase: {
+                    update { $0.target += targetStep(base.kind) }
+                }
+                if base.kind == .reps {
+                    row(cfg.weight > 0 ? "Peso" : "Peso extra",
+                        value: cfg.weight > 0 ? Num.format(cfg.weight) + " kg" : "Sin peso",
+                        canDecrease: cfg.weight > 0, canIncrease: true) {
+                        update { $0.weight = max(0, $0.weight - 2.5) }
+                    } increase: {
+                        update { $0.weight += 2.5 }
+                    }
+                }
+
+                HStack(spacing: 8) {
+                    Button { move(-1) } label: { Label("Antes", systemImage: "arrow.up") }
+                        .buttonStyle(GlassOutlineButtonStyle(color: index > 0 ? Theme.ink : Theme.checkBorder, height: 48))
+                        .disabled(index == 0)
+                    Button { move(1) } label: { Label("Después", systemImage: "arrow.down") }
+                        .buttonStyle(GlassOutlineButtonStyle(color: index < routine.exerciseIDs.count - 1 ? Theme.ink : Theme.checkBorder, height: 48))
+                        .disabled(index >= routine.exerciseIDs.count - 1)
+                }
+                .padding(.top, 10)
+                .overlay(alignment: .top) { Hairline() }
+
+                Button("Listo") { dismiss() }
+                    .buttonStyle(PrimaryButtonStyle(height: 56))
+                    .padding(.top, 8)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 20)
+        }
+    }
+
+    private func targetLabel(_ kind: MeasureKind) -> String {
+        switch kind {
+        case .reps: return "Repeticiones"
+        case .seconds: return "Segundos por serie"
+        case .minutes: return "Minutos"
+        }
+    }
+
+    private func targetStep(_ kind: MeasureKind) -> Int { kind == .seconds ? 5 : 1 }
+
+    private func update(_ change: (inout ExerciseConfig) -> Void) {
+        guard let base else { return }
+        var cfg = routine.config(for: base)
+        change(&cfg)
+        var all = routine.config ?? [:]
+        all[exerciseID] = cfg
+        routine.config = all
+    }
+
+    private func move(_ offset: Int) {
+        let j = index + offset
+        guard routine.exerciseIDs.indices.contains(j) else { return }
+        withAnimation { routine.exerciseIDs.swapAt(index, j) }
+    }
+
+    private func row(_ label: String, value: String, canDecrease: Bool, canIncrease: Bool,
+                     decrease: @escaping () -> Void, increase: @escaping () -> Void) -> some View {
+        HStack(spacing: 10) {
+            Text(label).font(.barlow(17, .semibold)).foregroundStyle(Theme.ink)
+            Spacer(minLength: 0)
+            StepperControl(value: value, label: label, canDecrease: canDecrease, canIncrease: canIncrease,
+                           valueWidth: 86, valueSize: 28, decrease: decrease, increase: increase)
+        }
+        .frame(minHeight: 60)
+        .overlay(alignment: .top) { Hairline() }
     }
 }
 
@@ -245,7 +391,7 @@ struct ExercisePickerSheet: View {
                                 .foregroundStyle(on ? Color.white : Theme.ink)
                                 .padding(.horizontal, 14)
                                 .frame(height: 38)
-                                .background(on ? Theme.ink : Theme.chip, in: Capsule())
+                                .background(on ? Theme.ink : Color.white.opacity(0.55), in: Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityAddTraits(on ? .isSelected : [])
@@ -259,36 +405,7 @@ struct ExercisePickerSheet: View {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(items) { ex in
-                        let on = selection.contains(ex.id)
-                        Button {
-                            if on { selection.removeAll { $0 == ex.id } } else { selection.append(ex.id) }
-                        } label: {
-                            HStack(spacing: 12) {
-                                VStack(alignment: .leading, spacing: 0) {
-                                    Text(ex.name).font(.barlow(16, .semibold)).foregroundStyle(Theme.ink)
-                                    Text("\(ex.group), \(ex.shortDetail)").font(.barlow(14)).foregroundStyle(Theme.muted)
-                                }
-                                Spacer(minLength: 0)
-                                ZStack {
-                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                        .fill(on ? Theme.accent : Color.white)
-                                    RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                        .stroke(on ? Theme.accent : Theme.checkBorder, lineWidth: 2)
-                                    if on {
-                                        Image(systemName: "checkmark")
-                                            .font(.system(size: 14, weight: .bold))
-                                            .foregroundStyle(.white)
-                                    }
-                                }
-                                .frame(width: 28, height: 28)
-                            }
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 6)
-                            .frame(minHeight: 58)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(on ? .isSelected : [])
+                        pickRow(ex)
                     }
                 }
                 .padding(.horizontal, 12)
@@ -302,6 +419,38 @@ struct ExercisePickerSheet: View {
                 .padding(.top, 8)
                 .padding(.bottom, 8)
         }
-        .background(Color.white)
+    }
+
+    private func pickRow(_ ex: Exercise) -> some View {
+        let on = selection.contains(ex.id)
+        return Button {
+            if on { selection.removeAll { $0 == ex.id } } else { selection.append(ex.id) }
+        } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(ex.name).font(.barlow(16, .semibold)).foregroundStyle(Theme.ink)
+                    Text("\(ex.group), \(ex.shortDetail)").font(.barlow(14)).foregroundStyle(Theme.muted)
+                }
+                Spacer(minLength: 0)
+                ZStack {
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .fill(on ? Theme.accent : Color.white)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous)
+                        .strokeBorder(on ? Theme.accent : Theme.checkBorder, lineWidth: 2)
+                    if on {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundStyle(.white)
+                    }
+                }
+                .frame(width: 28, height: 28)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 6)
+            .frame(minHeight: 58)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }

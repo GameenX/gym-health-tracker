@@ -78,12 +78,35 @@ struct Exercise: Codable, Identifiable, Hashable {
     }
 }
 
+/// Series, repeticiones y peso de un ejercicio dentro de una rutina.
+struct ExerciseConfig: Codable, Hashable {
+    var sets: Int
+    var target: Int
+    var weight: Double
+}
+
 struct Routine: Codable, Identifiable, Hashable {
     var id: UUID = UUID()
     var name: String
     /// Días de la semana: lunes = 0 … domingo = 6.
     var days: [Int]
     var exerciseIDs: [String]
+    /// Ajustes propios de esta rutina (si no hay, se usan los de la biblioteca).
+    var config: [String: ExerciseConfig]? = nil
+
+    func config(for exercise: Exercise) -> ExerciseConfig {
+        config?[exercise.id] ?? ExerciseConfig(sets: exercise.sets, target: exercise.target, weight: exercise.weight)
+    }
+
+    func applying(_ exercise: Exercise) -> Exercise {
+        guard let c = config?[exercise.id] else { return exercise }
+        var e = exercise
+        e.sets = c.sets
+        e.target = c.target
+        e.weight = c.weight
+        if c.weight > 0 && e.kind == .reps { e.usesWeight = true }
+        return e
+    }
 }
 
 enum ScheduleMode: String, Codable {
@@ -121,22 +144,23 @@ struct Adjustment: Codable, Hashable {
     var newTarget: Int
 
     /// Regla del diseño: fallo baja, tres o más sube, el resto sigue igual.
-    static func make(for exercise: Exercise, lastSet: SetLog?, effort: Effort) -> Adjustment {
+    static func make(for exercise: Exercise, lastSet: SetLog?, effort: Effort, increment: Double) -> Adjustment {
         let kg = Num.parse(lastSet?.weight ?? "")
         let reps = Int(lastSet?.value ?? "") ?? exercise.target
         let byKg = exercise.usesWeight && kg > 0
+        let step = increment > 0 ? increment : exercise.step
         let unit = exercise.kind.shortUnit
         switch effort {
         case .failure:
             if byKg {
-                let w = max(0, kg - exercise.step)
+                let w = max(0, kg - step)
                 return Adjustment(direction: .down, text: "Baja a \(Num.format(w)) kg", newWeight: w, newTarget: exercise.target)
             }
             let t = max(1, reps - (exercise.kind == .seconds ? 5 : 1))
             return Adjustment(direction: .down, text: "Baja a \(t)\(unit)", newWeight: exercise.weight, newTarget: t)
         case .threePlus:
             if byKg {
-                let w = kg + exercise.step
+                let w = kg + step
                 return Adjustment(direction: .up, text: "Sube a \(Num.format(w)) kg", newWeight: w, newTarget: exercise.target)
             }
             let t = reps + (exercise.kind == .seconds ? 10 : 2)
@@ -162,6 +186,16 @@ struct CompletedWorkout: Codable, Identifiable, Hashable {
     var kilocalories: Double
     var averageHeartRate: Double?
     var savedToHealth: Bool
+    /// Mejor serie hecha de cada ejercicio (para el progreso del historial).
+    var results: [ExerciseResult]? = nil
+}
+
+struct ExerciseResult: Codable, Hashable {
+    var exerciseID: String
+    var name: String
+    var kind: MeasureKind
+    var weight: Double
+    var value: Int
 }
 
 enum ExerciseLibrary {

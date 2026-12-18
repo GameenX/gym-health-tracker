@@ -2,11 +2,13 @@ import SwiftUI
 
 /// Colores y tipografías tomados del diseño ("Rutina de hoy, app iOS").
 enum Theme {
-    static let background = Color(hex: 0xE8ECEF)
+    static let background = Color(hex: 0xE4E9F2)
     static let card = Color.white
     static let ink = Color(hex: 0x15202B)
     static let body = Color(hex: 0x3B4752)
-    static let muted = Color(hex: 0x56636F)
+    /// Texto secundario sobre vidrio (más oscuro que en el diseño original para mantener el contraste).
+    static let muted = Color(hex: 0x33404B)
+    static let mutedLight = Color(hex: 0x56636F)
     static let line = Color(hex: 0xD5DBE0)
     static let divider = Color(hex: 0xE3E7EB)
     static let idle = Color(hex: 0xC3CBD2)
@@ -26,6 +28,10 @@ enum Theme {
     static let darkSub = Color(hex: 0xB9C3CC)
     static let darkBody = Color(hex: 0xD7DEE4)
     static let scrim = Color(hex: 0x15202B).opacity(0.38)
+    static let amber = Color(hex: 0x8A4B00)
+    static let switchOn = Color(hex: 0x2E9E5B)
+    static let hairline = Color(hex: 0x15202B).opacity(0.08)
+    static let sheet = Color(hex: 0xF6F8FB)
 }
 
 extension Color {
@@ -70,6 +76,11 @@ struct PrimaryButtonStyle: ButtonStyle {
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .background(background, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .strokeBorder(LinearGradient(colors: [.white.opacity(0.45), .clear], startPoint: .top, endPoint: .center), lineWidth: 1)
+            )
+            .shadow(color: background.opacity(0.32), radius: 8, y: 6)
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }
