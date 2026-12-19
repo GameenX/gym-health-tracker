@@ -35,12 +35,15 @@ enum MotionStyle: String, Codable, Hashable {
     case press, pull, squat, rotate, hold, cardio
     // Máquinas de pierna, con figura dibujada a mano.
     case legPress45, legExtension, legCurl, hackSquat
+    // Tren superior, también dibujados a mano.
+    case chestPressMachine, pecDeck, shoulderPressMachine, lateralRaiseMachine
+    case latPulldown, seatedRow, barbellCurl, alternatingCurl, tricepsPushdown, ropePushdown
 
-    /// Tiene animación propia de máquina (no un símbolo del sistema).
+    /// Tiene animación propia dibujada (no un símbolo del sistema).
     var isMachine: Bool {
         switch self {
-        case .legPress45, .legExtension, .legCurl, .hackSquat: return true
-        default: return false
+        case .press, .pull, .squat, .rotate, .hold, .cardio: return false
+        default: return true
         }
     }
 }
@@ -238,6 +241,10 @@ enum ExerciseLibrary {
                  tip: "Descansá 90 s entre series. Bajá la barra hasta el pecho.", symbol: "figure.strengthtraining.traditional", motion: .press),
         Exercise(id: "aperturas", name: "Aperturas en polea", group: "Pecho", kind: .reps, sets: 3, target: 12, weight: 12, usesWeight: true, step: 2.5,
                  tip: "Descansá 60 s entre series. Movimiento lento al volver.", symbol: "figure.arms.open", motion: .rotate),
+        Exercise(id: "pechomaquina", name: "Press de pecho en máquina", group: "Pecho", kind: .reps, sets: 3, target: 10, weight: 40, usesWeight: true, step: 5,
+                 tip: "Descansá 75 s entre series. Agarres a la altura del pecho; empujá sin trabar los codos.", symbol: "figure.strengthtraining.traditional", motion: .chestPressMachine),
+        Exercise(id: "aperturamaquina", name: "Apertura en máquina", group: "Pecho", kind: .reps, sets: 3, target: 12, weight: 30, usesWeight: true, step: 2.5,
+                 tip: "Descansá 60 s entre series. Codos a la altura de los hombros; cerrá apretando el pecho y abrí despacio.", symbol: "figure.arms.open", motion: .pecDeck),
         Exercise(id: "flexiones", name: "Flexiones", group: "Pecho", kind: .reps, sets: 3, target: 15, weight: 0, usesWeight: false, step: 0,
                  tip: "Descansá 60 s entre series. Cuerpo recto de cabeza a talones.", symbol: "figure.core.training", motion: .press),
         Exercise(id: "dominadas", name: "Dominadas", group: "Espalda", kind: .reps, sets: 4, target: 6, weight: 0, usesWeight: true, step: 2.5,
@@ -245,7 +252,9 @@ enum ExerciseLibrary {
         Exercise(id: "remobarra", name: "Remo con barra", group: "Espalda", kind: .reps, sets: 4, target: 10, weight: 40, usesWeight: true, step: 2.5,
                  tip: "Descansá 75 s entre series. Espalda neutra, tirá con los codos.", symbol: "figure.strengthtraining.traditional", motion: .pull),
         Exercise(id: "jalon", name: "Jalón al pecho", group: "Espalda", kind: .reps, sets: 3, target: 12, weight: 45, usesWeight: true, step: 2.5,
-                 tip: "Descansá 60 s entre series. Llevá la barra a la parte alta del pecho.", symbol: "figure.strengthtraining.functional", motion: .pull),
+                 tip: "Descansá 60 s entre series. Rodillas trabadas bajo la almohadilla; llevá la barra a la parte alta del pecho con los codos hacia abajo.", symbol: "figure.strengthtraining.functional", motion: .latPulldown),
+        Exercise(id: "remosentado", name: "Remo sentado en dorsalera", group: "Espalda", kind: .reps, sets: 3, target: 12, weight: 40, usesWeight: true, step: 2.5,
+                 tip: "Descansá 60 s entre series. Pecho afuera, tirá el agarre hacia el ombligo y juntá los omóplatos.", symbol: "figure.rower", motion: .seatedRow),
         Exercise(id: "sentadilla", name: "Sentadilla", group: "Piernas", kind: .reps, sets: 4, target: 8, weight: 70, usesWeight: true, step: 5,
                  tip: "Descansá 2 min entre series. Rodillas en la línea de los pies.", symbol: "figure.strengthtraining.functional", motion: .squat),
         Exercise(id: "rumano", name: "Peso muerto rumano", group: "Piernas", kind: .reps, sets: 3, target: 10, weight: 50, usesWeight: true, step: 5,
@@ -266,10 +275,18 @@ enum ExerciseLibrary {
                  tip: "Descansá 75 s entre series. Codos apenas adelante.", symbol: "figure.strengthtraining.traditional", motion: .press),
         Exercise(id: "laterales", name: "Elevaciones laterales", group: "Hombros", kind: .reps, sets: 3, target: 15, weight: 6, usesWeight: true, step: 1,
                  tip: "Descansá 45 s entre series. Subí hasta la altura de los hombros.", symbol: "figure.arms.open", motion: .rotate),
-        Exercise(id: "triceps", name: "Extensión de tríceps en polea", group: "Brazos", kind: .reps, sets: 3, target: 15, weight: 20, usesWeight: true, step: 2.5,
-                 tip: "Descansá 45 s entre series. Codos pegados al cuerpo.", symbol: "figure.strengthtraining.functional", motion: .press),
-        Exercise(id: "curl", name: "Curl de bíceps", group: "Brazos", kind: .reps, sets: 3, target: 12, weight: 10, usesWeight: true, step: 1,
-                 tip: "Descansá 45 s entre series. Sin balancear el cuerpo.", symbol: "dumbbell.fill", motion: .pull),
+        Exercise(id: "hombrosmaquina", name: "Press de hombros en máquina", group: "Hombros", kind: .reps, sets: 3, target: 10, weight: 30, usesWeight: true, step: 2.5,
+                 tip: "Descansá 75 s entre series. Espalda apoyada; subí sin trabar los codos y bajá hasta la altura de las orejas.", symbol: "figure.strengthtraining.traditional", motion: .shoulderPressMachine),
+        Exercise(id: "lateralesmaquina", name: "Vuelos laterales en máquina", group: "Hombros", kind: .reps, sets: 3, target: 15, weight: 20, usesWeight: true, step: 2.5,
+                 tip: "Descansá 45 s entre series. Empujá con los codos hasta la altura de los hombros, sin encoger el cuello.", symbol: "figure.arms.open", motion: .lateralRaiseMachine),
+        Exercise(id: "triceps", name: "Tríceps en polea con barra", group: "Brazos", kind: .reps, sets: 3, target: 15, weight: 20, usesWeight: true, step: 2.5,
+                 tip: "Descansá 45 s entre series. Codos pegados al cuerpo; solo se mueven los antebrazos.", symbol: "figure.strengthtraining.functional", motion: .tricepsPushdown),
+        Exercise(id: "tricepssoga", name: "Tríceps en polea con soga", group: "Brazos", kind: .reps, sets: 3, target: 15, weight: 15, usesWeight: true, step: 2.5,
+                 tip: "Descansá 45 s entre series. Codos pegados; abrí la soga al final del recorrido.", symbol: "figure.strengthtraining.functional", motion: .ropePushdown),
+        Exercise(id: "curl", name: "Curl de bíceps con barra", group: "Brazos", kind: .reps, sets: 3, target: 12, weight: 20, usesWeight: true, step: 2.5,
+                 tip: "Descansá 45 s entre series. Codos quietos al costado del cuerpo, sin balancearte.", symbol: "dumbbell.fill", motion: .barbellCurl),
+        Exercise(id: "curlalternado", name: "Curl de bíceps alternado con mancuernas", group: "Brazos", kind: .reps, sets: 3, target: 12, weight: 10, usesWeight: true, step: 1,
+                 tip: "Descansá 45 s entre series. Un brazo por vez, girando la muñeca al subir.", symbol: "dumbbell.fill", motion: .alternatingCurl),
         Exercise(id: "fondos", name: "Fondos en paralelas", group: "Brazos", kind: .reps, sets: 3, target: 12, weight: 0, usesWeight: true, step: 2.5,
                  tip: "Descansá 60 s entre series. Bajá hasta 90 grados.", symbol: "figure.strengthtraining.functional", motion: .squat),
         Exercise(id: "plancha", name: "Plancha", group: "Core", kind: .seconds, sets: 3, target: 45, weight: 0, usesWeight: false, step: 0,

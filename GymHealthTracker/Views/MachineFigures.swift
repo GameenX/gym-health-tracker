@@ -5,6 +5,8 @@ import SwiftUI
 struct MachineFigure: View {
     let motion: MotionStyle
     let phase: Double
+    /// Posición lineal en el ciclo (0…1), para movimientos alternados.
+    var cycle: Double = 0
 
     var body: some View {
         Canvas { context, size in
@@ -19,7 +21,7 @@ struct MachineFigure: View {
             case .legExtension: Self.legExtension(pen, p)
             case .legCurl: Self.legCurl(pen, p)
             case .hackSquat: Self.hackSquat(pen, p)
-            default: break
+            default: Self.upperBody(pen, motion, p, CGFloat(cycle))
             }
         }
     }
@@ -148,7 +150,7 @@ struct MachineFigure: View {
     // MARK: - Geometría
 
     /// Rodilla a partir de cadera y pie (dos segmentos). `pick` elige entre las dos soluciones.
-    private static func knee(hip: CGPoint, foot: CGPoint, thigh: CGFloat, shin: CGFloat,
+    static func knee(hip: CGPoint, foot: CGPoint, thigh: CGFloat, shin: CGFloat,
                              pick: (CGPoint, CGPoint) -> CGPoint) -> CGPoint {
         let dx = foot.x - hip.x, dy = foot.y - hip.y
         let dist = max(1, min(hypot(dx, dy), thigh + shin - 0.01))
@@ -187,6 +189,6 @@ struct MachineFigure: View {
     }
 }
 
-private func + (a: CGPoint, b: CGPoint) -> CGPoint { CGPoint(x: a.x + b.x, y: a.y + b.y) }
-private func - (a: CGPoint, b: CGPoint) -> CGPoint { CGPoint(x: a.x - b.x, y: a.y - b.y) }
-private func * (a: CGPoint, k: CGFloat) -> CGPoint { CGPoint(x: a.x * k, y: a.y * k) }
+func + (a: CGPoint, b: CGPoint) -> CGPoint { CGPoint(x: a.x + b.x, y: a.y + b.y) }
+func - (a: CGPoint, b: CGPoint) -> CGPoint { CGPoint(x: a.x - b.x, y: a.y - b.y) }
+func * (a: CGPoint, k: CGFloat) -> CGPoint { CGPoint(x: a.x * k, y: a.y * k) }

@@ -376,8 +376,16 @@ struct ExercisePickerSheet: View {
     @State private var filter = "Todos"
     @State private var previewing: Exercise?
 
+    @State private var query = ""
+    @FocusState private var searchFocused: Bool
+
+    private var trimmedQuery: String { query.trimmingCharacters(in: .whitespaces) }
+
     private var items: [Exercise] {
-        filter == "Todos" ? store.library : store.library.filter { $0.group == filter }
+        store.library.filter { ex in
+            (filter == "Todos" || ex.group == filter) &&
+            (trimmedQuery.isEmpty || ex.name.localizedStandardContains(trimmedQuery) || ex.group.localizedStandardContains(trimmedQuery))
+        }
     }
 
     var body: some View {
@@ -389,6 +397,10 @@ struct ExercisePickerSheet: View {
                 .padding(.horizontal, 24)
                 .padding(.top, 14)
                 .accessibilityAddTraits(.isHeader)
+
+            searchField
+                .padding(.horizontal, 24)
+                .padding(.top, 10)
 
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
@@ -416,10 +428,14 @@ struct ExercisePickerSheet: View {
                     ForEach(items) { ex in
                         pickRow(ex)
                     }
+                    if items.isEmpty {
+                        emptyResults
+                    }
                 }
                 .padding(.horizontal, 12)
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.immediately)
             .padding(.top, 8)
 
             Button(selection.isEmpty ? "Listo" : "Listo, \(selection.count) \(selection.count == 1 ? "ejercicio" : "ejercicios")") { dismiss() }
@@ -436,6 +452,55 @@ struct ExercisePickerSheet: View {
                 .presentationDetents([.height(560), .large])
                 .glassSheet()
         }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(Theme.muted)
+                .accessibilityHidden(true)
+            TextField("Buscar ejercicio", text: $query)
+                .font(.barlow(17))
+                .foregroundStyle(Theme.ink)
+                .focused($searchFocused)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+                .accessibilityLabel("Buscar ejercicio")
+            if !query.isEmpty {
+                Button { query = "" } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 17))
+                        .foregroundStyle(Theme.mutedLight)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Borrar búsqueda")
+            }
+        }
+        .padding(.leading, 14)
+        .padding(.trailing, query.isEmpty ? 14 : 0)
+        .frame(height: 46)
+        .background(Theme.field, in: Capsule())
+        .overlay(Capsule().strokeBorder(searchFocused ? Theme.accentText : Theme.line, lineWidth: 1.5))
+    }
+
+    private var emptyResults: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(trimmedQuery.isEmpty
+                 ? "No hay ejercicios en \(filter)."
+                 : "No hay ejercicios con «\(trimmedQuery)»\(filter == "Todos" ? "" : " en \(filter)").")
+                .font(.barlow(15))
+                .foregroundStyle(Theme.muted)
+            if filter != "Todos" && !trimmedQuery.isEmpty {
+                Button("Buscar en todos los grupos") { filter = "Todos" }
+                    .buttonStyle(PlainTextButtonStyle(color: Theme.accentText, size: 16))
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func toggle(_ id: String) {

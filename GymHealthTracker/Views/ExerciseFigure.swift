@@ -14,8 +14,9 @@ struct ExerciseFigure: View {
             if exercise.motion.isMachine {
                 // 0 → 1 → 0 con aceleración suave. En pausa queda donde estaba;
                 // con "Reducir movimiento" muestra la mitad del recorrido.
-                let phase = reduceMotion ? 0.5 : 0.5 - 0.5 * cos(t * 2 * .pi / period)
-                MachineFigure(motion: exercise.motion, phase: phase)
+                let cycle = reduceMotion ? 0.25 : (t / period).truncatingRemainder(dividingBy: 1)
+                let phase = 0.5 - 0.5 * cos(cycle * 2 * .pi)
+                MachineFigure(motion: exercise.motion, phase: phase, cycle: cycle)
                     .frame(maxWidth: 300, maxHeight: 170)
                     .padding(.horizontal, 8)
             } else {
@@ -43,8 +44,8 @@ struct ExerciseFigure: View {
         switch exercise.motion {
         case .cardio: return 1.6
         case .hold: return 2.0
-        case .legPress45, .legExtension, .legCurl, .hackSquat: return 2.8
-        default: return 2.4
+        case .alternatingCurl: return 4.4
+        default: return exercise.motion.isMachine ? 2.8 : 2.4
         }
     }
 
@@ -68,7 +69,7 @@ struct ExerciseFigure: View {
             base.scaleEffect(1 + 0.015 * p)
         case .cardio:
             base.offset(x: 12 * p).rotationEffect(.degrees(-4 * p))
-        case .legPress45, .legExtension, .legCurl, .hackSquat:
+        default:
             base
         }
     }

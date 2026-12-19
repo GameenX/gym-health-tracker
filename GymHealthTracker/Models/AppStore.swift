@@ -63,7 +63,19 @@ final class AppStore: ObservableObject {
         routines = snap.routines
         // Suma a la biblioteca los ejercicios nuevos de versiones posteriores.
         var lib = snap.library
-        for ex in ExerciseLibrary.defaults where !lib.contains(where: { $0.id == ex.id }) { lib.append(ex) }
+        // y actualiza nombre, grupo, consejo y animación de los que ya estaban,
+        // conservando las series, repeticiones y peso de cada uno.
+        for ex in ExerciseLibrary.defaults {
+            if let i = lib.firstIndex(where: { $0.id == ex.id }) {
+                lib[i].name = ex.name
+                lib[i].group = ex.group
+                lib[i].tip = ex.tip
+                lib[i].symbol = ex.symbol
+                lib[i].motion = ex.motion
+            } else {
+                lib.append(ex)
+            }
+        }
         library = lib
         mode = snap.mode
         lastRoutineID = snap.lastRoutineID
