@@ -44,6 +44,9 @@ struct SettingsView: View {
                             Text("Guardar en Salud").font(.barlow(17, .semibold)).foregroundStyle(Theme.ink)
                             Text(health.isAvailable ? "Registra cada entrenamiento y lee tu pulso." : "Salud no está disponible en este dispositivo.")
                                 .font(.barlow(15)).foregroundStyle(Theme.muted)
+                            if store.healthEnabled, !health.isConnected, let error = health.lastError {
+                                Text(error).font(.barlow(14, .medium)).foregroundStyle(Theme.red)
+                            }
                         }
                     }
                     .tint(Theme.switchOn)

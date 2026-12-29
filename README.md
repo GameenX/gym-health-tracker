@@ -51,7 +51,14 @@ La IPA no está firmada con un certificado de Apple (eso requiere una cuenta de 
 
 Con un Apple ID gratuito la app dura 7 días y hay que volver a firmarla (AltStore lo hace solo). En el iPhone tenés que activar el *Modo desarrollador* (Ajustes › Privacidad y seguridad) y confiar en el perfil (Ajustes › General › VPN y gestión de dispositivos).
 
-HealthKit funciona con un Apple ID gratuito. La IPA lleva los permisos de HealthKit en su firma ad-hoc para que estas herramientas los conserven.
+### Salud (HealthKit) y la firma
+
+La IPA pide el permiso de HealthKit, pero **AltStore y Sideloadly con un Apple ID gratuito normalmente lo descartan** al volver a firmar: no le piden a Apple que lo habilite para la app. Todo lo demás funciona, pero Salud no se conecta, el pedido de permiso no aparece y Gym Health no figura en Salud › tu perfil › Apps.
+
+Para que Salud funcione, la app tiene que estar firmada con un perfil que incluya HealthKit:
+
+- **Cuenta paga de Apple Developer**: un App ID propio con la capacidad HealthKit y su perfil de aprovisionamiento.
+- **Xcode en una Mac** (ver abajo): la firma automática habilita HealthKit para la app. Con un Apple ID gratuito debería alcanzar, pero no está probado en este proyecto.
 
 ## Compilar en tu Mac
 

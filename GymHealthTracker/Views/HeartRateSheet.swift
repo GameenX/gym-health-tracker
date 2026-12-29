@@ -184,6 +184,9 @@ struct HeartRateSheet: View {
                 Text("Salud no está disponible en este dispositivo.")
                     .font(.barlow(14)).foregroundStyle(Theme.muted)
             } else if !health.isConnected {
+                if let error = health.lastError {
+                    Text(error).font(.barlow(14, .medium)).foregroundStyle(Theme.red)
+                }
                 Button("Conectar Salud") { Task { await health.connect() } }
                     .buttonStyle(PrimaryButtonStyle(height: 48))
             } else if let bpm = health.latestHealthHeartRate, let date = health.latestHealthHeartRateDate {

@@ -149,7 +149,10 @@ struct WorkoutView: View {
     private var pulseBadge: some View {
         if store.healthEnabled && health.isAvailable && !health.isConnected && !heartMonitor.isConnected {
             Button {
-                Task { await health.connect() }
+                Task {
+                    // Si Salud no se puede conectar, muestra el motivo y las otras fuentes de pulso.
+                    if await !health.connect() { heartSheet = true }
+                }
             } label: {
                 Text("Conectar Salud")
                     .font(.barlow(14, .semibold))

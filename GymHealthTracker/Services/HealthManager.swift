@@ -40,13 +40,28 @@ final class HealthManager: ObservableObject {
         }
         let share: Set<HKSampleType> = [workoutType, energyType, heartRateType]
         let read: Set<HKObjectType> = [workoutType, heartRateType, bodyMassType, energyType]
+        lastError = nil
         do {
             try await store.requestAuthorization(toShare: share, read: read)
+            refreshStatus()
+            if !isConnected {
+                lastError = "No hay permiso para guardar en Salud. Activalo en la app Salud: tu foto de perfil › Apps › Gym Health."
+            }
         } catch {
-            lastError = error.localizedDescription
+            refreshStatus()
+            lastError = Self.explain(error)
         }
-        refreshStatus()
         return isConnected
+    }
+
+    /// Si la app se firmó sin el permiso de HealthKit, iOS ni siquiera muestra el pedido
+    /// y Gym Health no aparece en la lista de Apps de Salud.
+    private static func explain(_ error: Error) -> String {
+        let detail = error.localizedDescription
+        if detail.localizedCaseInsensitiveContains("entitlement") {
+            return "Esta instalación se firmó sin el permiso de Salud, así que iOS no deja conectarla. No es un ajuste tuyo: hay que instalar la app firmada con HealthKit (ver el README). Tu entrenamiento queda en Historial."
+        }
+        return "Salud no respondió: " + detail
     }
 
     // MARK: - Pulso desde Salud
@@ -125,7 +140,7 @@ final class HealthManager: ObservableObject {
     func saveWorkout(routineName: String, start: Date, end: Date, kilocalories: Double, heartSamples: [HeartSample]) async throws {
         if !isConnected {
             guard await connect() else {
-                throw NSError(domain: "GymHealthTracker", code: 1, userInfo: [NSLocalizedDescriptionKey: "No hay permiso para guardar en Salud. Activalo en Salud › Perfil › Apps › Gym Health."])
+                throw NSError(domain: "GymHealthTracker", code: 1, userInfo: [NSLocalizedDescriptionKey: lastError ?? "No se pudo conectar con Salud."])
             }
         }
 
